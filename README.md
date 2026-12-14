@@ -14,6 +14,7 @@ Any component in any page can dynamically register and project content into pred
 * `<portalOutlet>`: Component that queries the registry and renders the active templates.
 
 ### 2. Occupied space and floating widgets
+* For rows whose contents set their height, use [portalFlowWidget](projects/portal-layout/README.md#content-sized-rows).
 * Rendered outlet entries reserve their boxes automatically. Import `PortalReservationDirective` and use `portalReserve="graph.minimap"` on other occupied controls.
 * Keep a [persistent widget](projects/portal-layout/README.md#persistent-widgets) mounted while it travels between slots. Use `findFloatingSlot` for custom placement.
 * For a collapsible header use [`PortalNavigationComponent`](projects/portal-layout/README.md#collapsible-navigation). Project branding and links, theme the handle or supply your own template.

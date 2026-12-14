@@ -1,7 +1,7 @@
 import { Component, DestroyRef, provideZonelessChangeDetection, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { inspectPortalLayout, PortalReservationDirective, PortalReservations } from './portal-reservations';
-import { PortalWidgetDirective, PortalWidgetSlotDirective } from './portal-widget';
+import { PortalFlowWidgetDirective, PortalWidgetDirective, PortalWidgetSlotDirective } from './portal-widget';
 import { PortalWidgetPlacements } from './portal-widget-placements';
 
 @Component({
@@ -33,9 +33,65 @@ class PlayerShell {
   readonly animate = signal(false);
 }
 
+@Component({
+  imports: [PortalWidgetSlotDirective, PortalFlowWidgetDirective],
+  template: `
+    <header portalWidgetSlot="top" style="width:180px"></header>
+    <div style="height:100px"></div>
+    <footer portalWidgetSlot="bottom" style="width:320px"></footer>
+    @if (show()) {
+      <section portalFlowWidget="player" [widgetDestination]="target()" [widgetAnimate]="animate()">
+        <input style="width:100%; box-sizing:border-box">
+      </section>
+    }
+  `,
+})
+class FlowShell {
+  readonly target = signal('bottom');
+  readonly animate = signal(true);
+  readonly show = signal(true);
+}
+
 describe('Persistent portal widgets', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection()] });
+  });
+
+  it('sizes a row in flow, keeps focus across moves and leaves no orphan after teardown', async () => {
+    const fixture = TestBed.createComponent(FlowShell);
+    const page = fixture.componentInstance;
+    const registry = TestBed.inject(PortalReservations);
+    await fixture.whenStable();
+    const root: HTMLElement = fixture.nativeElement;
+    const footer = root.querySelector('footer')!;
+    const row = root.querySelector('section')!;
+    const input = row.querySelector('input')!;
+    expect(footer.firstElementChild).toBe(row);
+    expect(footer.offsetHeight).toBe(input.offsetHeight);
+    expect(row.getAnimations().length).toBe(0);
+    input.focus();
+    page.target.set('top');
+    await fixture.whenStable();
+    expect(root.querySelector('header')!.firstElementChild).toBe(row);
+    expect(document.activeElement).toBe(input);
+    expect(footer.offsetHeight).toBe(0);
+    expect(row.offsetWidth).toBe(180);
+    expect(row.getAnimations().length).toBe(window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1);
+    window.dispatchEvent(new Event('resize'));
+    expect(row.getAnimations().length).toBe(0);
+    page.target.set('missing');
+    await fixture.whenStable();
+    expect(row.parentElement).toBe(root);
+    page.animate.set(false);
+    page.target.set('bottom');
+    await fixture.whenStable();
+    expect(footer.firstElementChild).toBe(row);
+    expect(row.getAnimations().length).toBe(0);
+    page.show.set(false);
+    await fixture.whenStable();
+    expect(footer.children.length).toBe(0);
+    expect(registry.entries().length).toBe(0);
+    fixture.destroy();
   });
 
   it('restores the last available request and releases only its owner on teardown', () => {

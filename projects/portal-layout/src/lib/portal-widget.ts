@@ -1,5 +1,5 @@
 import {
-  afterRenderEffect, Directive, effect, ElementRef, inject, Injectable, input, signal,
+  afterRenderEffect, DestroyRef, Directive, effect, ElementRef, inject, Injectable, input, signal,
 } from '@angular/core';
 import {
   findFloatingSlot, FloatingSize, measureReservations, observePortalLayout, PortalReservations,
@@ -134,6 +134,84 @@ export class PortalWidgetDirective {
   constructor() {
     injectPortalWidget(this.name, {
       expanded: this.widgetExpanded, animate: this.widgetAnimate, floatingSize: this.widgetFloatingSize,
+    });
+  }
+}
+
+/** Default time for an explicit move between two in-flow destinations. */
+const FLOW_TRAVEL_MS = 340;
+
+/** Use native state-preserving moves where available. Older engines need focus restored. */
+function moveWidget(host: HTMLElement, parent: HTMLElement, before: Node | null) {
+  const destination = parent as HTMLElement & { moveBefore?: (node: Node, reference: Node | null) => void };
+  if (destination.moveBefore && host.isConnected && parent.isConnected) {
+    destination.moveBefore(host, before);
+    return;
+  }
+  const focused = host.ownerDocument.activeElement;
+  parent.insertBefore(host, before);
+  if (focused instanceof HTMLElement && host.contains(focused)) focused.focus({ preventScroll: true });
+}
+
+/**
+ * Move a content-sized row between empty slots. The browser lays out the row and its siblings
+ * together, so the size of a placeholder never depends on a previous frame's widget size.
+ */
+@Directive({ selector: '[portalFlowWidget]' })
+export class PortalFlowWidgetDirective {
+  readonly name = input.required<string>({ alias: 'portalFlowWidget' });
+  readonly widgetDestination = input.required<string>();
+  readonly widgetAnimate = input(true);
+  readonly widgetDuration = input(FLOW_TRAVEL_MS);
+  private readonly host = inject(ElementRef<HTMLElement>).nativeElement;
+  private readonly slots = inject(WidgetSlots);
+  private readonly reservations = inject(PortalReservations);
+
+  constructor() {
+    const host: HTMLElement = this.host;
+    let home: Comment | undefined;
+    let current: HTMLElement | undefined;
+    let animation: Animation | undefined;
+    const stop = () => animation?.cancel();
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    motion.addEventListener('change', stop);
+    window.addEventListener('resize', stop);
+    inject(DestroyRef).onDestroy(() => {
+      window.removeEventListener('resize', stop);
+      motion.removeEventListener('change', stop);
+      stop();
+      if (current && host.parentElement === current) host.remove();
+      home?.remove();
+    });
+    effect(cleanup => cleanup(this.reservations.reserve({
+      name: this.name(), element: host, placement: () => current ? 'docked' : 'inline',
+    })));
+
+    afterRenderEffect(() => {
+      const name = this.widgetDestination();
+      const target = this.slots.entries().find(slot => slot.name === name && slot.element.isConnected)?.element;
+      const animate = this.widgetAnimate() && !motion.matches;
+      const duration = this.widgetDuration();
+      if (!animate) stop();
+      if (target === current) return;
+      if (!home) {
+        home = host.ownerDocument.createComment('portalFlowWidget');
+        host.before(home);
+      }
+      const parent = target ?? home.parentElement;
+      if (!parent || host.contains(parent)) return;
+      const previous = animate && current && target && host.isConnected ? host.getBoundingClientRect() : null;
+      stop();
+      moveWidget(host, parent, target ? null : home.nextSibling);
+      current = target;
+      if (!previous || !duration) return;
+      const next = host.getBoundingClientRect();
+      const x = previous.left - next.left;
+      const y = previous.top - next.top;
+      if (x || y) {
+        animation = host.animate([{ translate: `${x}px ${y}px` }, { translate: '0px 0px' }],
+          { duration, easing: 'cubic-bezier(.2,.85,.3,1)' });
+      }
     });
   }
 }

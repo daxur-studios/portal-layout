@@ -189,6 +189,28 @@ apply. Edge handles also accept `--portal-handle-outline`, `--portal-handle-acti
 `--portal-handle-zoom`, `--portal-handle-z-index` and `--portal-handle-anchor`
 (100% outside the panel, 0 at the inside edge of a neighbouring workspace).
 
+## Content-sized rows
+
+For playback controls or a wrapping toolbar, import `PortalFlowWidgetDirective` and
+`PortalWidgetSlotDirective`. Give each destination its own empty, visible slot.
+
+```html
+<header portalWidgetSlot="controls.top"></header>
+<footer portalWidgetSlot="controls.bottom"></footer>
+<div portalFlowWidget="controls" [widgetDestination]="compact() ? 'controls.top' : 'controls.bottom'">
+  <app-playback />
+</div>
+```
+
+The same host moves into the named slot. Its content sets the row height in normal
+flow, including on resize. Avoid feeding its measured height back into the slot.
+The host stays at its declaration site while the destination is absent. It follows
+the destination's styles, keyboard order and clipping. Use an untransformed wrapper.
+Browsers without `moveBefore` reinsert the element and restore focus, which can
+restart native animations. Explicit moves use translation for 340ms by default.
+Set `[widgetDuration]` in milliseconds or `[widgetAnimate]="false"` to skip travel.
+Initial mounting, resize and reduced motion have no travel.
+
 ## Persistent widgets
 
 Import `PortalWidgetDirective` and `PortalWidgetSlotDirective`. Mount one widget at
