@@ -4,6 +4,23 @@ A decoupled layout portal engine for Angular applications, built with a CDK-like
 
 This workspace was generated using Angular CLI `v20.3.4` and uses `@angular/cdk` for template-to-outlet projection.
 
+## Try the player demo
+
+Watch [Drift](demos/player.html), a small Angular music player with a simulated
+playback clock, adapt to two screen sizes.
+
+| Narrated walkthrough | What to watch for |
+| --- | --- |
+| [Desktop · 28 s · 704 KB](demos/media/desktop.mp4) | Open Field notes. The same album cover shrinks into the toolbar beside a Save button that disappears when you leave. |
+| [Phone · 21 s · 436 KB](demos/media/phone.mp4) | Fold the queue, open navigation from one icon, then dock the controls below the header while the clock keeps running. |
+
+Both MP4s use HEVC video and AAC audio. If the preview is unavailable, download
+the file and open it in a player that supports HEVC.
+
+Run `npm run build:showcase` and serve the local output in
+`artifacts/videos/drift/app/browser/` with a static web server. See
+[recording instructions](demos/README.md) to reproduce either walkthrough.
+
 ---
 
 ## Key Core Concepts

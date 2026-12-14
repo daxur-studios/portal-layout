@@ -1,0 +1,88 @@
+* { box-sizing: border-box }
+body { margin:0; font: 16px/1.4 "Segoe UI", sans-serif; color:#241f29; background:#faf7f0 }
+button { cursor:pointer; color:inherit; font:inherit; background:none; border:0; border-radius:12px; padding:10px 16px; font-weight:600 }
+button:focus-visible, textarea:focus-visible { outline:3px solid #d75a37; outline-offset:2px }
+button:hover { background:#ecdcd3 }
+drift-player {
+  display:flex; flex-direction:column; height:100dvh;
+  --portal-handle-size:40px; --portal-handle-color:#3a3235; --portal-handle-border:1px solid #ded7cd;
+  --portal-handle-radius:12px; --portal-handle-active-background:#fffaf2;
+}
+header, .tools, strong, article, .song, .tags, .transport, .wave, .kicker { display:flex; align-items:center }
+header { flex:none; padding:18px 32px; border-bottom:1px solid #e2dad1; gap:16px }
+strong { font: 800 32px/1 "Segoe UI",sans-serif; letter-spacing:-1.6px; margin-right:16px; gap:10px }
+strong i { width:32px; height:32px; background:repeating-linear-gradient(90deg,#e55033 0 5px,transparent 5px 9px); transform:skew(-15deg); border-radius:60% 40% }
+nav button { font-size:16px; border-radius:30px; padding:9px 19px }
+nav [aria-pressed=true], .save { background:#27232e; color:white }
+nav [aria-pressed=true]:hover, .save:hover { background:#443a4e }
+.tools { margin-left:auto; gap:18px }
+.thumb { width:46px; height:46px }
+main { display:flex; flex:auto; min-height:0; overflow:auto }
+aside[portalPanel] {
+  --portal-panel-width:256px; --portal-panel-padding:24px 18px; --portal-panel-gap:18px;
+  --portal-panel-background:#f2ede4; --portal-handle-size:46px;
+  --portal-handle-border:0; --portal-handle-background:#fffaf2;
+  font-weight:600; border-right:1px solid #e2dad1;
+}
+.list-icon { width:18px; height:14px; background:repeating-linear-gradient(#302733 0 2px,transparent 2px 6px); margin-right:3px }
+b { font: bold 12px/22px sans-serif; color:#963d2b; background:#ffdfcd; border-radius:50%; width:22px }
+.minus { margin-left:auto; font-size:19px }
+.song { width:100%; gap:12px; padding:12px; text-align:left; margin-bottom:7px; font-weight:600 }
+.song[aria-pressed=true] { background:#fffaf2; box-shadow:0 3px 9px #34263809 }
+.song i { width:45px; height:45px; border-radius:8px; background:radial-gradient(circle at 60% 40%,#ffefad 0 22%,transparent 23%),linear-gradient(160deg,#ee553a,#ff9d58 52%,#8c3438 53%,#342438 75%) }
+[data-track="1"] { filter:hue-rotate(205deg) }
+[data-track="2"] { filter:hue-rotate(145deg) }
+[data-track="3"] { filter:hue-rotate(305deg) }
+small { display:block; font-size:13px; color:#756963; font-weight:400 }
+em { margin-left:auto; color:#dd4b32; font: 12px sans-serif }
+article { margin:auto; gap:clamp(25px,4vw,60px); padding:26px }
+.sleeve { width:min(30vw, 50vh); aspect-ratio:1 }
+.art { z-index:3; pointer-events:none; border-radius:6%; box-shadow:0 18px 35px -14px #66170b60; --portal-widget-duration:620ms }
+.kicker { font-size:13px; text-transform:uppercase; font-weight:700; letter-spacing:2px; color:#ab4228; gap:10px }
+.kicker i { width:9px; height:9px; border-radius:50%; background:#eb5634 }
+h1 { font: 500 clamp(40px,5.8vw,90px)/1.06 Georgia,serif; letter-spacing:-.062em; margin:16px 0 8px }
+p { font-size:24px; color:#786c67; margin:0 }
+.tags { gap:10px; margin-top:28px }
+.tags span { border:1px solid #d6ccc1; border-radius:24px; padding:6px 14px; color:#675854; font-size:14px }
+drift-notes { display:block; margin:auto; padding:32px; width:min(100%, 670px) }
+label { display:block; margin:26px 0 8px; font-size:15px; font-weight:600 }
+textarea { font: 20px/1.5 Georgia,serif; width:100%; border-radius:15px; padding:18px; background:#fffdfa; border:1px solid #d6ccc1; color:#493c39; resize:none }
+.transport { position:relative; z-index:2; gap:24px; padding:20px 32px; color:#fffbf5; background:#27232e; font-variant-numeric:tabular-nums }
+.play { width:52px; height:52px; display:grid; place-items:center; border-radius:50%; background:#ff926e; padding:0 }
+.play:hover { background:#ffb297 }
+.play svg { fill:#27232e; width:22px }
+.wave { flex:1; gap:3px; height:42px }
+.wave i { background:#655b6b; flex:auto; border-radius:3px }
+.wave i.past { background:#ff926e }
+.move { color:#fffaf2; background:#403946; border-radius:28px; font-size:15px; padding:11px 18px }
+.move:hover { background:#5b5060 }
+@media (max-width: 820px) {
+  header { align-items:flex-start; padding:14px 16px; gap:6px }
+  strong { font-size:24px; margin:0 }
+  strong i { width:23px; height:23px; background-size:8px }
+  [portalNavigation] { --portal-nav-link-width:100%; --portal-nav-gap:6px }
+  nav button { font-size:14px; padding:8px 10px }
+  .tools { gap:6px }
+  .save { font-size:13px; padding:9px }
+  .thumb { width:36px; height:36px }
+  main { flex-direction:column }
+  aside[portalPanel] { --portal-panel-width:100%; --portal-panel-padding:12px 16px; --portal-panel-gap:10px;
+    --portal-handle-size:36px; flex:none; border:0; font-size:14px }
+  #tracks:not([hidden]) { display:grid; grid-template-columns:1fr 1fr; gap:4px }
+  .song { padding:6px; font-size:13px; gap:6px; margin:0 }
+  .song i { width:32px; height:32px }
+  .song small { font-size:11px }
+  article { flex-direction:column; text-align:center; gap:14px; padding:10px }
+  .sleeve { width:min(44vw,24vh) }
+  .kicker { font-size:11px; justify-content:center }
+  .tags { display:none }
+  h1 { margin:7px 0; font-size:40px }
+  p { font-size:17px }
+  .transport { padding:14px; gap:10px; font-size:13px }
+  .wave { gap:1px; height:32px }
+  .wave i:nth-child(even) { display:none }
+  .play { width:38px; height:38px }
+  .move { font-size:13px; padding:9px }
+  drift-notes { padding:16px; text-align:center }
+  textarea { font-size:17px; padding:12px }
+}

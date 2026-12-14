@@ -4,12 +4,13 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build",
+    "build": "ng build portal-layout",
     "build:portal-layout": "ng build portal-layout --configuration production",
+    "build:showcase": "npm run build:portal-layout && ng build showcase",
     "pack:portal-layout": "npm run build:portal-layout && node -e \"require('node:fs').mkdirSync('ignore/packages',{recursive:true})\" && npm pack ./dist/portal-layout --pack-destination ./ignore/packages",
     "publish:check": "npm run build:portal-layout && npm publish ./dist/portal-layout --dry-run --access public --registry https://registry.npmjs.org/",
     "publish:portal-layout": "npm run build:portal-layout && npm publish ./dist/portal-layout --access public --registry https://registry.npmjs.org/",
-    "watch": "ng build --watch --configuration development",
+    "watch": "ng build portal-layout --watch --configuration development",
     "test": "ng test",
     "format": "prettier --write ."
   },

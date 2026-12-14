@@ -7,6 +7,25 @@
   },
   "newProjectRoot": "projects",
   "projects": {
+    "showcase": {
+      "projectType": "application",
+      "root": "demos",
+      "sourceRoot": "demos",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:application",
+          "options": {
+            "browser": "demos/main.ts",
+            "index": "demos/index.html",
+            "tsConfig": "demos/tsconfig.json",
+            "outputPath": "artifacts/videos/drift/app",
+            "styles": ["demos/styles.scss"],
+            "optimization": false,
+            "sourceMap": false
+          }
+        }
+      }
+    },
     "portal-layout": {
       "projectType": "library",
       "root": "projects/portal-layout",

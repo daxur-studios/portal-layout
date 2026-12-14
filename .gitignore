@@ -44,4 +44,5 @@ Thumbs.db
 
 # Local package archives and other local-only artifacts
 /ignore/
+/artifacts/
 *.tgz

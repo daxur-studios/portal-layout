@@ -1,0 +1,75 @@
+<header>
+  <div portalNavigation="main" handleStyle="icon" handleLabel="Menu">
+    <strong portalBrand><i></i>Drift</strong>
+    <button [attr.aria-pressed]="!notes()" (click)="notes.set(false)">Player</button>
+    <button [attr.aria-pressed]="notes()" (click)="notes.set(true)">Field notes</button>
+  </div>
+  <div class="tools">
+    <portalOutlet area="actions" />
+    @if (notes()) { <div portalWidgetSlot="art" class="thumb"></div> }
+  </div>
+</header>
+<div portalWidgetSlot="upper"></div>
+<main>
+  <ng-template #queueTab let-open="expanded">
+    <span class="list-icon" aria-hidden="true"></span>
+    @if (open) { Up next <b>{{ tracks.length }}</b><span class="minus">−</span> }
+  </ng-template>
+  <aside portalPanel="tracks" edge="left" handleLabel="Queue" [handleTemplate]="queueTab" [(expanded)]="queue">
+    @for (name of tracks; track name; let i = $index) {
+      <button class="song" [attr.aria-pressed]="i === track()" (click)="select(i)">
+        <i [attr.data-track]="i"></i>
+        <span>{{ name }}<small>{{ artists[i] }}</small></span>
+        @if (i === track()) { <em aria-label="Current track">❚❚</em> }
+      </button>
+    }
+  </aside>
+  @if (notes()) {
+    <drift-notes />
+  } @else {
+    <article>
+      <div class="sleeve" portalWidgetSlot="art"></div>
+      <div class="copy">
+        <div class="kicker"><i></i>{{ playing() ? 'Now playing' : 'Paused' }}</div>
+        <h1>{{ tracks[track()] }}</h1>
+        <p>{{ artists[track()] }}</p>
+        <div class="tags"><span>Ambient</span><span>Vol. 0{{track()+1}}</span></div>
+      </div>
+    </article>
+  }
+</main>
+<div portalWidgetSlot="lower"></div>
+<div portalFlowWidget="transport" [widgetDestination]="compact() ? 'upper' : 'lower'" class="transport">
+  <button class="play" [attr.aria-label]="playing() ? 'Pause' : 'Play'" (click)="playing.set(!playing())">
+    <svg viewBox="0 0 24 24"><path [attr.d]="playing() ? 'M5 4h5v16H5zM14 4h5v16h-5z' : 'M6 3l15 9-15 9z'"/></svg>
+  </button>
+  <time>{{ time(seconds()) }}</time>
+  <div class="wave" aria-hidden="true">
+    @for (h of wave; track $index) {
+      <i [style.height.%]="h" [class.past]="$index * duration < seconds() * wave.length"></i>
+    }
+  </div>
+  <time>{{ time(duration) }}</time>
+  <button class="move" (click)="compact.set(!compact())">{{ compact() ? '↓ Dock below' : '↑ Dock above' }}</button>
+</div>
+<svg portalWidget="art" viewBox="0 0 320 320" [attr.data-track]="track()" aria-label="Album cover" class="art">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#c34135"/><stop offset=".55" stop-color="#ff9256"/><stop offset="1" stop-color="#ffcb81"/></linearGradient>
+    <linearGradient id="sea" x2=".1" y2="1"><stop stop-color="#ff9054"/><stop offset="1" stop-color="#cb4030"/></linearGradient>
+    <pattern id="lines" width="7" height="4" patternUnits="userSpaceOnUse"><path d="M0 .4H7" stroke="#ffe5a4" stroke-width=".55"/></pattern>
+  </defs>
+  <rect width="320" height="210" fill="url(#sky)"/>
+  <circle cx="193" cy="119" r="69" fill="#ffebaf"/>
+  <path fill="#e06641" d="M0 124Q70 91 121 140T233 146T320 112V209H0Z"/>
+  <path fill="#b34335" d="M0 90Q68 104 92 143T199 185Q245 130 320 125V215H0Z"/>
+  <path fill="#73303a" d="M0 123Q48 134 74 169L143 190H0ZM320 131Q254 150 234 176L199 190H320Z"/>
+  <path fill="#392639" d="M0 161Q48 162 85 193H0ZM320 163Q275 157 234 193H320Z"/>
+  <path fill="url(#sea)" d="M0 190H320V320H0Z"/>
+  <path fill="#ffd27a" d="M153 190H229L209 194L238 198L166 201L213 204L161 210L223 217L181 221L229 228L173 232L206 238L152 239L183 229L146 223L187 215L157 209L183 203L142 199L176 194Z"/>
+  <rect y="192" width="320" height="128" fill="url(#lines)"/>
+  <path fill="#492339" d="M0 202L72 220L103 241L153 256L39 275H0ZM320 203L282 219L249 231L216 254L320 273Z"/>
+  <path fill="#231e30" d="M0 221Q77 249 132 303L227 320H0ZM320 216Q250 230 200 285L98 320H320Z"/>
+  <g stroke="#492339" fill="none" stroke-width="2.1" stroke-linecap="round">
+    <path d="M88 73q7-2 12 4q3-8 10-8M116 53q6-1 10 4q4-6 9-6M172 94q7 0 10 5q3-7 11-7"/>
+  </g>
+</svg>

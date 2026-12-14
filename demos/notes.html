@@ -1,0 +1,7 @@
+<ng-template portalTarget="actions">
+  <button class="save" (click)="saved.set(!saved())">{{ saved() ? '✓ Saved' : 'Save note' }}</button>
+</ng-template>
+<div class="kicker">Session journal &nbsp; / &nbsp; 01</div>
+<h1>Field notes</h1>
+<label for="entry">Listening impressions</label>
+<textarea id="entry" rows="3" (input)="saved.set(false)">Soft waves, distant birds. The sound of the last ferry leaving the bay.</textarea>
