@@ -1,0 +1,38 @@
+<ng-template #outlet let-area let-edge="edge">
+  @if (panelOptions(area); as options) {
+    @if (occupied().has(area)) {
+      <div [portalPanel]="area" [edge]="edge" [handleLabel]="options.handleLabel"
+        [handleStyle]="options.handleStyle ?? 'button'" [handleTemplate]="options.handleTemplate">
+        <portalOutlet [area]="area" />
+      </div>
+    }
+  } @else {
+    <portalOutlet [area]="area" />
+  }
+</ng-template>
+
+<div class="shell-layout-container">
+  @if (hasTopToolbar) {
+    <header class="shell-header">
+      <ng-container [ngTemplateOutlet]="outlet" [ngTemplateOutletContext]="{ $implicit: 'topToolbar', edge: 'top' }" />
+    </header>
+  }
+  <div class="shell-middle-wrapper">
+    @if (hasLeftSidebar) {
+      <aside class="shell-sidebar shell-sidebar--left">
+        <ng-container [ngTemplateOutlet]="outlet" [ngTemplateOutletContext]="{ $implicit: 'leftSidebar', edge: 'left' }" />
+      </aside>
+    }
+    <main class="shell-main-content"><ng-content /></main>
+    @if (hasRightSidebar) {
+      <aside class="shell-sidebar shell-sidebar--right">
+        <ng-container [ngTemplateOutlet]="outlet" [ngTemplateOutletContext]="{ $implicit: 'rightSidebar', edge: 'right' }" />
+      </aside>
+    }
+  </div>
+  @if (hasBottomToolbar) {
+    <footer class="shell-footer">
+      <ng-container [ngTemplateOutlet]="outlet" [ngTemplateOutletContext]="{ $implicit: 'bottomToolbar', edge: 'bottom' }" />
+    </footer>
+  }
+</div>

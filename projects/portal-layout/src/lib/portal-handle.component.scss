@@ -1,0 +1,32 @@
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--portal-handle-gap, 0.45rem);
+  min-height: var(--portal-handle-size, 2.5rem);
+  padding: var(--portal-handle-padding, 0 0.75rem);
+  border: var(--portal-handle-border, 1px solid currentColor);
+  border-radius: var(--portal-handle-radius, 6px);
+  color: var(--portal-handle-color, inherit);
+  background: var(--portal-handle-background, transparent);
+  font: inherit;
+  cursor: pointer;
+
+  svg { width: var(--portal-glyph-size, 18px); height: var(--portal-glyph-size, 18px); }
+
+  &[data-style='pill'] { border-radius: var(--portal-handle-radius, 100vmax); }
+  &[data-style='icon'] {
+    min-width: var(--portal-handle-size, 2.5rem);
+    padding: var(--portal-handle-padding, 0);
+  }
+
+  &:hover, &[aria-expanded='true'] {
+    color: var(--portal-handle-active-color, var(--portal-handle-color, inherit));
+    background: var(--portal-handle-active-background, color-mix(in srgb, currentColor 10%, transparent));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--portal-handle-focus, currentColor);
+    outline-offset: -2px;
+  }
+}

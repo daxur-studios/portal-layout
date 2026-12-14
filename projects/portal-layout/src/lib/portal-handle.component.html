@@ -1,0 +1,16 @@
+@if (handleTemplate(); as template) {
+  <ng-container [ngTemplateOutlet]="template"
+    [ngTemplateOutletContext]="{ expanded: expanded(), compact: compact(), label: handleLabel(), edge: edge() }" />
+} @else {
+  <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor"
+    stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    @switch (edge()) {
+      @case ('left') { <path [attr.d]="expanded() ? 'M11 4L6 9L11 14' : 'M7 4L12 9L7 14'" /> }
+      @case ('right') { <path [attr.d]="expanded() ? 'M7 4L12 9L7 14' : 'M11 4L6 9L11 14'" /> }
+      @case ('top') { <path [attr.d]="expanded() ? 'M4 11L9 6L14 11' : 'M4 7L9 12L14 7'" /> }
+      @case ('bottom') { <path [attr.d]="expanded() ? 'M4 7L9 12L14 7' : 'M4 11L9 6L14 11'" /> }
+      @default { <path [attr.d]="expanded() ? 'M4 4L14 14M14 4L4 14' : 'M2 4H16M2 9H16M2 14H16'" /> }
+    }
+  </svg>
+  @if (handleStyle() !== 'icon') { {{ handleLabel() }} }
+}

@@ -1,0 +1,11 @@
+<div class="brand"><ng-content select="[portalBrand]" /></div>
+<button #handle portalHandle [controls]="navigationId()" [expanded]="expanded()" [compact]="compact()"
+  [handleStyle]="handleStyle()" [handleLabel]="handleLabel()" [handleTemplate]="handleTemplate()"
+  (click)="toggle()"></button>
+@if (!expanded() && section()) {
+  <span class="current-section">{{ section() }}</span>
+}
+<nav #links [id]="navigationId()" [attr.aria-label]="navigationLabel()" [hidden]="!expanded()"
+  (click)="onSelection($event)">
+  <ng-content />
+</nav>

@@ -1,6 +1,19 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, TemplateRef, computed, inject, input } from '@angular/core';
+import { PortalPanelComponent } from './portal-panel.component';
+import { PortalHandleContext, PortalHandleStyle } from './portal-handle.component';
+import { PortalRegistryService } from './portal-registry.service';
 import { CommonModule } from '@angular/common';
 import { PortalOutletComponent } from './portal-outlet.component';
+
+/** Opt individual areas into disclosure handles while leaving all other outlets untouched. */
+export interface ShellPanelOptions {
+  handleLabel: string;
+  handleStyle?: PortalHandleStyle;
+  handleTemplate?: TemplateRef<PortalHandleContext>;
+}
+
+/** Stable area names from the standard shell. */
+export type ShellArea = 'topToolbar' | 'bottomToolbar' | 'leftSidebar' | 'rightSidebar';
 
 /**
  * Standard pre-made layout shell.
@@ -9,76 +22,20 @@ import { PortalOutletComponent } from './portal-outlet.component';
 @Component({
   selector: 'standardShellLayout',
   standalone: true,
-  imports: [CommonModule, PortalOutletComponent],
-  template: `
-    <div class="shell-layout-container">
-      <!-- Header / Top Toolbar -->
-      <header class="shell-header" *ngIf="hasTopToolbar">
-        <portalOutlet area="topToolbar"></portalOutlet>
-      </header>
-
-      <div class="shell-middle-wrapper">
-        <!-- Left Sidebar -->
-        <aside class="shell-sidebar shell-sidebar--left" *ngIf="hasLeftSidebar">
-          <portalOutlet area="leftSidebar"></portalOutlet>
-        </aside>
-
-        <!-- Main Workspace Area -->
-        <main class="shell-main-content">
-          <ng-content></ng-content>
-        </main>
-
-        <!-- Right Sidebar -->
-        <aside class="shell-sidebar shell-sidebar--right" *ngIf="hasRightSidebar">
-          <portalOutlet area="rightSidebar"></portalOutlet>
-        </aside>
-      </div>
-
-      <!-- Footer / Bottom Toolbar -->
-      <footer class="shell-footer" *ngIf="hasBottomToolbar">
-        <portalOutlet area="bottomToolbar"></portalOutlet>
-      </footer>
-    </div>
-  `,
-  styles: [`
-    .shell-layout-container {
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      width: 100vw;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-
-    .shell-header, .shell-footer {
-      flex: 0 0 auto;
-      z-index: 10;
-    }
-
-    .shell-middle-wrapper {
-      display: flex;
-      flex: 1;
-      min-height: 0;
-      width: 100%;
-      position: relative;
-    }
-
-    .shell-sidebar {
-      flex: 0 0 auto;
-      overflow-y: auto;
-      z-index: 5;
-    }
-
-    .shell-main-content {
-      flex: 1;
-      min-width: 0;
-      overflow: auto;
-      position: relative;
-    }
-  `],
+  imports: [CommonModule, PortalOutletComponent, PortalPanelComponent],
+  templateUrl: './standard-shell-layout.component.html',
+  styleUrl: './standard-shell-layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class StandardShellLayoutComponent {
+  readonly panels = input<Partial<Record<ShellArea, ShellPanelOptions>>>({});
+  private readonly registry = inject(PortalRegistryService);
+  protected readonly occupied = computed(() => new Set(this.registry.entries().map(entry => entry.area)));
+
+  protected panelOptions(area: ShellArea): ShellPanelOptions | undefined {
+    return this.panels()[area];
+  }
+
   readonly hasTopToolbar = true;
   readonly hasBottomToolbar = true;
   readonly hasLeftSidebar = true;

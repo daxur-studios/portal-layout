@@ -1,0 +1,23 @@
+@if (handleStyle() === 'notch') {
+  @for (side of ['start', 'end']; track side) {
+    <svg class="curve" [class.end]="side === 'end'" viewBox="0 0 12 12" aria-hidden="true">
+      <path d="M0 0H12A12 12 0 0 0 0 12Z" fill="var(--tab-fill)" />
+      <path d="M0 12A12 12 0 0 1 12 0" fill="none" stroke="var(--tab-line)" />
+    </svg>
+  }
+}
+<div class="grip" tabindex="0" role="slider" [attr.aria-label]="gripLabel()" [title]="gripLabel()"
+  [attr.aria-orientation]="horizontal() ? 'horizontal' : 'vertical'"
+  [attr.aria-valuemin]="min" [attr.aria-valuemax]="max" [attr.aria-valuenow]="position()"
+  (keydown)="onKey($event)" (pointerdown)="start($event)" (pointermove)="move($event)"
+  (pointerup)="finish($event)" (pointercancel)="finish($event)" (lostpointercapture)="finish($event)">
+  <ng-content select="[portalGrip]">
+    <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor">
+      <circle cx="6" cy="4" r="1.3"/><circle cx="10" cy="4" r="1.3"/>
+      <circle cx="6" cy="8" r="1.3"/><circle cx="10" cy="8" r="1.3"/>
+      <circle cx="6" cy="12" r="1.3"/><circle cx="10" cy="12" r="1.3"/>
+    </svg>
+  </ng-content>
+</div>
+<button portalHandle handleStyle="icon" [controls]="controls()" [expanded]="expanded()" [edge]="edge()"
+  [handleLabel]="handleLabel()" [handleTemplate]="handleTemplate()" (click)="toggled.emit()"></button>

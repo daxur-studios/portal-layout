@@ -13,9 +13,13 @@ Any component in any page can dynamically register and project content into pred
 * `[portalTarget]`: Directive to declare a template to be projected.
 * `<portalOutlet>`: Component that queries the registry and renders the active templates.
 
-### 2. Collapsible & Resizable Panes
-* Separates the state of collapsing/resizing from the actual handle styling.
-* Supports persisting collapse and custom dimensions across navigation/sessions.
+### 2. Occupied space and floating widgets
+* Rendered outlet entries reserve their boxes automatically. Import `PortalReservationDirective` and use `portalReserve="graph.minimap"` on other occupied controls.
+* Use `findFloatingSlot` to place a floating control.
+* For a collapsible header use [`PortalNavigationComponent`](projects/portal-layout/README.md#collapsible-navigation). Project branding and links, theme the handle or supply your own template.
+* Use [`PortalPanelComponent`](projects/portal-layout/README.md#collapsible-sidebars-and-toolbars) for individual sidebars and toolbars or opt areas into the standard shell's `panels` input.
+* Place a [`PortalEdgeHandleComponent`](projects/portal-layout/README.md#draggable-edge-handles) on a positioned edge for a draggable notch or pill with keyboard control.
+* On the Æ host run `ae app layout <app> --route /path --viewport 390x844 --slot 48x48 --check`. See the [package guide](projects/portal-layout/README.md#occupied-space-and-floating-controls) for coverage and limitations.
 
 ### 3. Responsive "Fit-to-Area" Auto-Scale (Conceptual)
 * Supports scaling components dynamically when their default dimensions exceed the available width/height of the layout slot.
@@ -65,6 +69,26 @@ To compile the library in partial compilation mode (ready to publish or consume 
 npm run build
 ```
 Build output is saved to `dist/portal-layout/`.
+
+### Restore a local snapshot
+
+Daemon and Æ pin a local archive by the first 12 hex digits of its SHA-256 digest.
+From the matching source revision, use the following PowerShell commands. Compare the
+resulting name with the consumer lockfile before restoring dependencies. Keep a different
+digest as a new snapshot and leave the existing pin intact.
+
+```powershell
+npm run build:portal-layout
+if ($LASTEXITCODE) { throw 'Build failed' }
+$stage = New-Item -ItemType Directory -Path "ignore/packages/$([guid]::NewGuid())"
+$pack = npm pack ./dist/portal-layout --pack-destination $stage.FullName --json | ConvertFrom-Json
+if ($LASTEXITCODE) { throw 'Pack failed' }
+$archive = Join-Path $stage.FullName $pack.filename
+$hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash.Substring(0, 12).ToLowerInvariant()
+$target = "ignore/packages/$([IO.Path]::GetFileNameWithoutExtension($pack.filename))-$hash.tgz"
+if (!(Test-Path -LiteralPath $target)) { Move-Item -LiteralPath $archive -Destination $target }
+Write-Output $target
+```
 
 ### Publish to npm
 

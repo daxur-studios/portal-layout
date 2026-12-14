@@ -1,0 +1,4 @@
+<button #handle portalHandle [controls]="panelId()" [expanded]="expanded()" [compact]="compact()"
+  [edge]="edge()" [handleStyle]="handleStyle()" [handleLabel]="handleLabel()"
+  [handleTemplate]="handleTemplate()" (click)="toggle()"></button>
+<div #body [id]="panelId()" [hidden]="!expanded()"><ng-content /></div>

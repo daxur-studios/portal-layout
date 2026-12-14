@@ -2,6 +2,7 @@ import { Component, ChangeDetectionStrategy, computed, inject, input } from '@an
 import { CommonModule } from '@angular/common';
 import { PortalModule } from '@angular/cdk/portal';
 import { PortalRegistryService } from './portal-registry.service';
+import { PortalReservationDirective } from './portal-reservations';
 
 /**
  * Outlet component that renders dynamic templates registered via `PortalTargetDirective`.
@@ -10,10 +11,10 @@ import { PortalRegistryService } from './portal-registry.service';
 @Component({
   selector: 'portalOutlet',
   standalone: true,
-  imports: [CommonModule, PortalModule],
+  imports: [CommonModule, PortalModule, PortalReservationDirective],
   template: `
     @for (entry of activeEntries(); track entry.id) {
-      <div class="portal-entry-item-wrapper">
+      <div class="portal-entry-item-wrapper" [portalReserve]="entry.area + '.' + entry.lane">
         <ng-template [cdkPortalOutlet]="entry.portal"></ng-template>
       </div>
     }
