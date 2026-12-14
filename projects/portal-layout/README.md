@@ -189,6 +189,61 @@ apply. Edge handles also accept `--portal-handle-outline`, `--portal-handle-acti
 `--portal-handle-zoom`, `--portal-handle-z-index` and `--portal-handle-anchor`
 (100% outside the panel, 0 at the inside edge of a neighbouring workspace).
 
+## Persistent widgets
+
+Import `PortalWidgetDirective` and `PortalWidgetSlotDirective`. Mount one widget at
+the shell root, outside the router, collapsing panels and transformed ancestors.
+Give each destination a real size. A routed page can supply a slot via `portalTarget`.
+
+```html
+<header>
+  <div portalWidgetSlot="player" style="width: 40px; height: 40px" aria-hidden="true"></div>
+</header>
+@if (sidebarOpen()) {
+  <aside>
+    <div portalWidgetSlot="player" [widgetPriority]="1"
+         style="width: 100%; height: 140px" aria-hidden="true"></div>
+  </aside>
+}
+<app-player portalWidget="player" [widgetExpanded]="fullScreen()"
+            [widgetAnimate]="animate()" [widgetFloatingSize]="{ width: 96, height: 48 }" />
+```
+
+The highest priority visible slot wins. Ties use the newest registration. Removing,
+hiding or scrolling a slot outside the viewport lets the next slot take over.
+If none fits, the widget floats clear of registered regions (48px square by default).
+If space runs out, it stays mounted and hidden until space returns. Its reservation
+reports `docked`, `floating` or `expanded` via the layout inspector. Hidden widgets
+have `data-placement="unavailable"` and drop out of measurements.
+
+Docking and expansion animate by default. Set `--portal-widget-duration` (default 340ms),
+`--portal-widget-easing`, or `[widgetAnimate]="false"` for instant changes. Reduced
+motion and automatic floating corrections always skip travel. A deliberate animated
+move to an overlay can use a slot there. The directive owns fixed positioning, size,
+visibility and transitions on the host. Style its content and z-index in the app.
+Keyboard order stays at the mount point. Apps own focus handling and modal behaviour.
+The travel path can cross other controls. Collision avoidance applies to floating
+destinations and depends on the reservations below.
+
+For a component that manages its own host, call
+`injectPortalWidget(() => 'player', { expanded: this.fullScreen })` during construction.
+Use its optional `measureSlot` callback to predict a sliding drawer's final bounds.
+
+For shells that create only the active slot, keep a `PortalWidgetPlacements` instance
+in a shell service. Read `placements().player` to decide where to render the slot.
+The newest available request wins. The third argument ties it to the page's lifetime.
+
+```ts
+// Shell service
+readonly widgets = new PortalWidgetPlacements(
+  { player: 'toolbar' }, area => area !== 'sidebar' || this.sidebarOpen(),
+);
+// Routed page constructor
+const placement = inject(ShellService).widgets.requestPlacement('player', 'sidebar', inject(DestroyRef));
+// Optional early return to the previous placement
+placement.release();
+```
+
 ## Occupied space and floating controls
 
 Each projected entry reserves its rendered wrapper as `area.lane`. Import

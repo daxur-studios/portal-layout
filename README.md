@@ -15,7 +15,7 @@ Any component in any page can dynamically register and project content into pred
 
 ### 2. Occupied space and floating widgets
 * Rendered outlet entries reserve their boxes automatically. Import `PortalReservationDirective` and use `portalReserve="graph.minimap"` on other occupied controls.
-* Use `findFloatingSlot` to place a floating control.
+* Keep a [persistent widget](projects/portal-layout/README.md#persistent-widgets) mounted while it travels between slots. Use `findFloatingSlot` for custom placement.
 * For a collapsible header use [`PortalNavigationComponent`](projects/portal-layout/README.md#collapsible-navigation). Project branding and links, theme the handle or supply your own template.
 * Use [`PortalPanelComponent`](projects/portal-layout/README.md#collapsible-sidebars-and-toolbars) for individual sidebars and toolbars or opt areas into the standard shell's `panels` input.
 * Place a [`PortalEdgeHandleComponent`](projects/portal-layout/README.md#draggable-edge-handles) on a positioned edge for a draggable notch or pill with keyboard control.

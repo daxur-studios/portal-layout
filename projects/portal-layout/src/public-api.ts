@@ -11,3 +11,5 @@ export * from './lib/portal-navigation.component';
 export * from './lib/portal-handle.component';
 export * from './lib/portal-panel.component';
 export * from './lib/portal-edge-handle.component';
+export * from './lib/portal-widget';
+export * from './lib/portal-widget-placements';
