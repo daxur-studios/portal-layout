@@ -107,7 +107,9 @@ export interface FloatingSize {
 }
 
 /** Refresh placement on layout changes and return one cleanup for the caller's render effect. */
-export function observePortalLayout(elements: readonly HTMLElement[], sync: () => void): () => void {
+export function observePortalLayout(
+  elements: readonly HTMLElement[], sync: () => void, onViewportResize: () => void = sync,
+): () => void {
   const observer = new ResizeObserver(sync);
   // A dragged tab moves without changing its dimensions. Observe its inline offset as well.
   const moves = new MutationObserver(sync);
@@ -118,14 +120,14 @@ export function observePortalLayout(elements: readonly HTMLElement[], sync: () =
     }
     if (element.parentElement) observer.observe(element.parentElement);
   }
-  window.addEventListener('resize', sync);
+  window.addEventListener('resize', onViewportResize);
   document.addEventListener('scroll', sync, true);
   document.addEventListener('transitionend', sync, true);
   sync();
   return () => {
     observer.disconnect();
     moves.disconnect();
-    window.removeEventListener('resize', sync);
+    window.removeEventListener('resize', onViewportResize);
     document.removeEventListener('scroll', sync, true);
     document.removeEventListener('transitionend', sync, true);
   };

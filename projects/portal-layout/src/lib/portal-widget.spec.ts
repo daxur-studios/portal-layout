@@ -184,6 +184,27 @@ describe('Persistent portal widgets', () => {
     expect(widget.getAnimations().length).toBe(0);
   });
 
+  it('snaps a dock to its resized position and still animates a later panel change', async () => {
+    const motion = Object.assign(new EventTarget(), { matches: false });
+    spyOn(window, 'matchMedia').and.returnValue(motion as unknown as MediaQueryList);
+    const fixture = TestBed.createComponent(PlayerShell);
+    fixture.componentInstance.animate.set(true);
+    await fixture.whenStable();
+    const widget: HTMLElement = fixture.nativeElement.querySelector('section');
+    const slot: HTMLElement = fixture.nativeElement.querySelector('[portalWidgetSlot]');
+    slot.style.cssText = 'position:fixed;right:0;top:0;width:40px;height:40px';
+    window.dispatchEvent(new Event('resize'));
+    expect(widget.getBoundingClientRect().right).toBe(slot.getBoundingClientRect().right);
+    slot.style.right = '50%';
+    window.dispatchEvent(new Event('resize'));
+    expect(widget.getBoundingClientRect().left).toBe(slot.getBoundingClientRect().left);
+    expect(widget.getAnimations().length).toBe(0);
+    fixture.componentInstance.panel.set(true);
+    await fixture.whenStable();
+    expect(widget.getAnimations().length).toBeGreaterThan(0);
+    fixture.destroy();
+  });
+
   it('tracks size changes, scrolling outside the viewport, and an offscreen slot returning', async () => {
     const fixture = TestBed.createComponent(PlayerShell);
     await fixture.whenStable();

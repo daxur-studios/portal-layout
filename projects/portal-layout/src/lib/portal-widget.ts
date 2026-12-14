@@ -91,7 +91,7 @@ export function injectPortalWidget(name: () => string, options: PortalWidgetOpti
     style.width = 'var(--portal-widget-width)';
     style.height = 'var(--portal-widget-height)';
 
-    const sync = () => {
+    const place = (allowTravel: boolean) => {
       const target = expanded ? null : visibleDock(candidates, options.measureSlot);
       dock = target?.element ?? null;
       const rect = expanded
@@ -103,7 +103,7 @@ export function injectPortalWidget(name: () => string, options: PortalWidgetOpti
       host.dataset['placement'] = placement;
       style.visibility = rect ? '' : 'hidden';
       // Move clear of new obstructions immediately. Never fly in from a stale hidden position.
-      const travel = animate && !motion.matches && previous && previous !== 'unavailable' &&
+      const travel = allowTravel && animate && !motion.matches && previous && previous !== 'unavailable' &&
         (placement === 'docked' || placement === 'expanded');
       style.transitionProperty = travel ? 'left, top, width, height' : 'none';
       style.transitionDuration = 'var(--portal-widget-duration, 340ms)';
@@ -115,11 +115,13 @@ export function injectPortalWidget(name: () => string, options: PortalWidgetOpti
       style.setProperty('--portal-widget-height', rect.height + 'px');
     };
 
+    const sync = () => place(true);
     motion.addEventListener('change', sync);
     cleanup(() => motion.removeEventListener('change', sync));
     const elements = candidates.map(slot => slot.element);
     if (!expanded) elements.push(...regions.map(region => region.element));
-    cleanup(observePortalLayout(elements, sync));
+    // A dock near the old viewport edge may now be offscreen. Snap before the next paint.
+    cleanup(observePortalLayout(elements, sync, () => place(false)));
   });
 }
 

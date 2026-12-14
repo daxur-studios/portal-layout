@@ -240,7 +240,7 @@ have `data-placement="unavailable"` and drop out of measurements.
 
 Docking and expansion animate by default. Set `--portal-widget-duration` (default 340ms),
 `--portal-widget-easing`, or `[widgetAnimate]="false"` for instant changes. Reduced
-motion and automatic floating corrections always skip travel. A deliberate animated
+motion, viewport resizes and automatic floating corrections always skip travel. A deliberate animated
 move to an overlay can use a slot there. The directive owns fixed positioning, size,
 visibility and transitions on the host. Style its content and z-index in the app.
 Keyboard order stays at the mount point. Apps own focus handling and modal behaviour.
