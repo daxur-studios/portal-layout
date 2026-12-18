@@ -5,7 +5,7 @@ Angular template portals for named layout areas. Register a template anywhere in
 ## Install
 
 ```bash
-npm install @daxur-studios/portal-layout @angular/cdk
+npm install @daxur-studios/portal-layout @angular/cdk@20
 ```
 
 Required peers are Angular Common/Core `^20.3.0` and Angular CDK `^20.0.0`. Angular Material is not required.
@@ -292,7 +292,10 @@ the check. The CLI uses a fresh browser context for each route.
 
 ## AI agent skills
 
-The published package bundles usage guidance for AI coding agents under `skills/`. Projects that use an `.agents/skills.json` manifest can register the installed copy so agents (Antigravity, Claude, etc.) automatically discover the `portal-layout-usage` skill:
+Read `node_modules/@daxur-studios/portal-layout/skills/portal-layout/SKILL.md`
+for the installed build's `portal-layout-usage` guide. Include that path in
+project instructions for agents that do not read `.agents/skills.json`.
+For tools that read the manifest, append this entry alongside other skills.
 
 ```json
 {
@@ -300,6 +303,14 @@ The published package bundles usage guidance for AI coding agents under `skills/
     { "path": "node_modules/@daxur-studios/portal-layout/skills" }
   ]
 }
+```
+
+To catch flicker on an Æ development host, adapt the route and selectors below.
+Check first appearance, then resize in both directions. A stable control should
+have zero flagged frames. Sampling can miss brief changes.
+
+```sh
+ae app layout my-app --route /graph --track app-character --expect-from mr-minimap --avoid mr-minimap --viewport 1280x800 --resize 390x844,1280x800 --check
 ```
 
 ## Maintainers

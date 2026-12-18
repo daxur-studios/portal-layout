@@ -1,76 +1,95 @@
 ---
 name: portal-layout-usage
-description: Guidelines and code patterns for implementing template portals, custom layout areas, and collapsible sidebars using `@daxur-studios/portal-layout`.
+description: Use @daxur-studios/portal-layout for Angular shell actions, collapsible navigation, themed handles, persistent or moving widgets, overlay collisions and resize flicker.
 ---
 
-# Portal Layout Usage Guide
+# Portal Layout
 
-Use this skill when implementing dynamic portal layouts or content projection using the `@daxur-studios/portal-layout` library.
+## When to apply
 
-## Core API
+Use this skill when a page contributes to another part of the shell, a control
+moves between panels, or a floating widget needs to avoid a minimap or toolbar.
+On an existing app start with one outlet. Preserve its routing, styling and state.
 
-### 1. `PortalTargetDirective` (Selector: `[portalTarget]`)
-Registers an `<ng-template>` as dynamic content for a target area and optional lane.
+## Install and peers
 
-**Inputs:**
-- `portalTarget` (string, required): The target area identifier (e.g., `'rightSidebar'`, `'topToolbar'`).
-- `lane` (string, optional): Sub-lane sorting inside the area. Defaults to `'default'`.
-- `order` (number, optional): Sort order within the lane (lowest first). Defaults to `0`.
-- `portalTargetWidth` (string, optional): A custom CSS width override (e.g., `'30rem'`).
+Check the app's declared package and lockfile first. This build needs Angular
+core and common `^20.3.0` and CDK `^20.0.0`. Use the project's approved package
+source. A local `file:` archive must exist before installation.
 
-**Example:**
+## Public entry points
+
+Import standalone directives, components and services from
+`@daxur-studios/portal-layout`. The package root `README.md` has complete
+examples, handle tokens, placement requests and custom measurement hooks.
+
+## API reference
+
+- **Page actions** — `PortalTargetDirective` registers an `ng-template` after render.
+  It reads `portalTarget`, `lane` (default `default`), `order` (ascending, default 0)
+  and optional `portalTargetWidth` once. Destruction unregisters the entry.
+  `PortalOutletComponent` takes `area` and optional `[lanes]`. Use a shared
+  `PortalRegistryService`. `StandardShellLayoutComponent` offers topToolbar,
+  bottomToolbar, leftSidebar and rightSidebar around the main content.
+- **Collapsible areas** — use `PortalNavigationComponent` on a header with a unique
+  `portalNavigation` ID and `portalBrand` on persistent branding. A
+  `PortalPanelComponent` needs `portalPanel`, `edge` and `handleLabel`.
+  Choose button, pill or icon. Theme `--portal-handle-*` on the host or provide
+  a non-interactive `[handleTemplate]`. Keep the native button and accessible name.
+  `PortalEdgeHandleComponent` offers draggable notch or pill grips. The app owns
+  expanded state and can save `(offsetChange)`.
+- **Persistent character or player** — keep one `PortalWidgetDirective` at the
+  shell root outside routes, transformed ancestors and panels. A matching
+  `PortalWidgetSlotDirective` needs visible dimensions. Highest visible
+  `widgetPriority` wins. The host follows the slot visually, then floats or
+  hides if no space fits. `[widgetExpanded]` fills the viewport. For temporary
+  requests use `PortalWidgetPlacements.requestPlacement(id, placement, destroyRef)`
+  on a shared instance. The owner releases its request on destruction.
+- **Content-sized controls** — `PortalFlowWidgetDirective` moves the same element
+  into the empty slot named by `[widgetDestination]`. Let the row size itself.
+  Reinsertion on older browsers may restart native animations. Both widget types
+  accept `[widgetAnimate]="false"` and respect reduced motion.
+- **Obstacles** — outlet entries, navigation, panels and handles reserve their
+  bounds automatically. Use `PortalReservationDirective` on the visible box of
+  other controls. Give it a structural name without user data. For custom overlays
+  use `PortalReservations`, `measureReservations` and `findFloatingSlot`.
+
+## Examples
+
 ```html
-<ng-template portalTarget="rightSidebar" lane="panel" [order]="1" portalTargetWidth="30rem">
-  <div class="side-panel-card">
-    <h3>Real-data Preview</h3>
-    <!-- Panel Body -->
-  </div>
-</ng-template>
+<!-- Shell -->
+<portalOutlet area="toolbar" />
+<!-- Routed page -->
+<ng-template portalTarget="toolbar"><button type="button">Save</button></ng-template>
 ```
 
-### 2. `PortalOutletComponent` (Selector: `portalOutlet`)
-A component that dynamically renders templates registered under its area name.
-
-**Inputs:**
-- `area` (string, required): The target area identifier to pull templates from.
-- `lanes` (readonly string[], optional): A filter array restricting which lanes render in this specific outlet.
-
-**Example:**
 ```html
-<portalOutlet area="rightSidebar"></portalOutlet>
+<!-- Shell with two docks and one persistent instance -->
+<header><div portalWidgetSlot="face" style="width:40px;height:40px"></div></header>
+@if (open()) {
+  <aside><div portalWidgetSlot="face" [widgetPriority]="1" style="height:140px"></div></aside>
+}
+<app-character portalWidget="face" />
+<mr-minimap portalReserve="graph.minimap" />
 ```
 
-### 3. `StandardShellLayoutComponent` (Selector: `standardShellLayout`)
-A pre-made layout component establishing typical application grid lines:
-- `<portalOutlet area="topToolbar">`
-- `<portalOutlet area="leftSidebar">`
-- `<portalOutlet area="rightSidebar">`
-- `<portalOutlet area="bottomToolbar">`
-- `<ng-content>` projection slot for main center views.
+## Troubleshooting
 
-**Example:**
-```html
-<standardShellLayout>
-  <router-outlet></router-outlet>
-</standardShellLayout>
+- Missing or stale actions — check the shared registry and lane filter. Recreate
+  the template registration when the target changes. Test navigation away.
+- Flickering footer — use an in-flow row and remove height feedback between
+  widget and placeholder. Test first paint and resize, including the return trip.
+- Overlap — on an Æ development host, adapt this probe to the actual app and selectors.
+
+```sh
+ae app layout my-app --route /graph --track app-character --expect-from mr-minimap --avoid mr-minimap --viewport 1280x800 --resize 390x844,1280x800 --check
 ```
 
----
+Require zero flagged frames and no unexpected overlaps. Exit 2 reports a conflict,
+1 an inspection error. Check collapse and reopen separately. Samples can miss
+flashes. A clean reservation list cannot cover unregistered controls or canvas pixels.
 
-## Best Practices & Patterns
+## Version notes
 
-### 1. Clean Up Automatically
-The library handles subscription teardown out of the box using Angular's `DestroyRef`. When a component or route containing a `[portalTarget]` is destroyed, the entry automatically unregisters and disappears from the outlet.
-
-### 2. Nesting Layout Areas
-For complex layout requirements, nest an outlet inside a projected portal target to subdivide zones dynamically:
-```html
-<!-- Register custom sub-areas inside the main topToolbar -->
-<ng-template portalTarget="topToolbar">
-  <div class="custom-toolbar">
-    <portalOutlet area="toolbarActions"></portalOutlet>
-    <portalOutlet area="toolbarFilters"></portalOutlet>
-  </div>
-</ng-template>
-```
-Any component can then target the nested `toolbarActions` or `toolbarFilters` areas.
+Local builds can share version 0.0.1. Verify exports against the pinned archive
+before using newer widgets. The package root is the only public code entry point.

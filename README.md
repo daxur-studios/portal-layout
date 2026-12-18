@@ -53,6 +53,12 @@ Any component in any page can dynamically register and project content into pred
 
 ## Getting Started
 
+For Angular apps created with Æ, `ae repo new my-app --visibility private` previews
+the Portal Layout starter. Use `--plain-angular` to opt out. For an existing app
+review `ae repo check --capabilities angular-app` from its package root first.
+See the [agent skill](projects/portal-layout/.agents/skills/portal-layout/SKILL.md)
+for choosing between route actions, persistent widgets and content-sized rows.
+
 ### 1. Define the Shell Layout (App Level)
 ```html
 <standardShellLayout>
