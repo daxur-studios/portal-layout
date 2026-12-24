@@ -1,6 +1,6 @@
 {
   "name": "@daxur-studios/portal-layout",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Angular template portals for named layout areas, ordered lanes, and application shells.",
   "repository": {
     "type": "git",
